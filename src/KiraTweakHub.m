@@ -148,7 +148,7 @@ static NSString *KTHDefaultsKey(NSString *name) {
         item.name = name.stringByDeletingPathExtension;
         item.dylibName = name;
         item.path = path;
-        item.available = NSFileManager.defaultManager.isReadableFileAtPath:path;
+        item.available = [NSFileManager.defaultManager isReadableFileAtPath:path];
         item.iconPath = [self iconPathForDylib:name path:path];
         item.enabled = [[NSUserDefaults standardUserDefaults] boolForKey:KTHDefaultsKey(name)];
         [self.itemsStorage addObject:item];
@@ -176,7 +176,7 @@ static NSString *KTHDefaultsKey(NSString *name) {
 
 - (BOOL)loadItem:(KTHDylibItem *)item error:(NSString **)errorOut {
     if ([self.loadedHandles objectForKey:item.dylibName]) return YES;
-    if (!item.path.length || !NSFileManager.defaultManager.isReadableFileAtPath:item.path) {
+    if (!item.path.length || ![NSFileManager.defaultManager isReadableFileAtPath:item.path]) {
         if (errorOut) *errorOut = [NSString stringWithFormat:@"%@ was not found.", item.dylibName];
         return NO;
     }
