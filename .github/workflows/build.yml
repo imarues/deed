@@ -1,0 +1,47 @@
+name: Build KiraTweakHub
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ "main" ]
+  pull_request:
+
+jobs:
+  build:
+    runs-on: macos-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Theos
+        uses: waruhachi/theos-action@v2.4.6
+        with:
+          theos-src: 'theos/theos'
+          theos-branch: 'master'
+          sdks-src: 'theos/sdks'
+          sdks-branch: 'master'
+
+      - name: Build dylib
+        shell: bash
+        run: |
+          set -euo pipefail
+          make clean package FINALPACKAGE=1
+          mkdir -p artifacts
+          DYLIB="$(find .theos/obj -type f -name 'KiraTweakHub.dylib' -print -quit)"
+          if [[ -z "${DYLIB}" ]]; then
+            echo "KiraTweakHub.dylib was not produced"
+            find .theos -maxdepth 5 -type f | sort || true
+            exit 1
+          fi
+          cp "${DYLIB}" artifacts/KiraTweakHub.dylib
+          if compgen -G "packages/*.deb" > /dev/null; then
+            cp packages/*.deb artifacts/
+          fi
+
+      - name: Upload artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: KiraTweakHub-build
+          path: artifacts/
+          if-no-files-found: error
